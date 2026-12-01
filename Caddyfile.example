@@ -1,0 +1,4 @@
+# Replace with a hostname you control, pointing to the dedicated server.
+pool.example.com {
+    reverse_proxy 127.0.0.1:7000
+}

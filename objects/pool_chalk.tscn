@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://bogdpxpw064y8"]
+
+[ext_resource type="PackedScene" uid="uid://conwgytrd045n" path="res://assets/pool table/FBX/chalk.fbx" id="1_xghue"]
+
+[node name="PoolChalk" type="Node3D" unique_id=1126867554]
+
+[node name="chalk" parent="." unique_id=414986549 instance=ExtResource("1_xghue")]
+
+[editable path="chalk"]

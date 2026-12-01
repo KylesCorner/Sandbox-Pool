@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://d0u6s101elhrj"]
+
+[ext_resource type="PackedScene" uid="uid://bufcfuui1eewq" path="res://assets/pool table/FBX/rack.fbx" id="1_2luwf"]
+[ext_resource type="Texture2D" uid="uid://bb7grnmrwg5cn" path="res://assets/pool table/C4D/tex/ball_red_base_color.png" id="2_gx6ga"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uwv4a"]
+albedo_texture = ExtResource("2_gx6ga")
+
+[node name="PoolRack" type="Node3D" unique_id=440333346]
+
+[node name="rack" parent="." unique_id=1106027157 instance=ExtResource("1_2luwf")]
+
+[node name="rack" parent="rack" index="0" unique_id=455268086]
+material_override = SubResource("StandardMaterial3D_uwv4a")
+
+[editable path="rack"]

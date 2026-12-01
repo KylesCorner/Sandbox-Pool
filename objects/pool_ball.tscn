@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://523ffxqc5wj3"]
+
+[ext_resource type="PackedScene" uid="uid://cjwnr4lsgrojh" path="res://assets/pool table/FBX/ball_white.fbx" id="1_hwl2c"]
+
+[node name="PoolBall" type="Node3D" unique_id=1651359277]
+
+[node name="ball_white" parent="." unique_id=1926828168 instance=ExtResource("1_hwl2c")]
+
+[editable path="ball_white"]

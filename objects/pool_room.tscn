@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://bja6le0xmhg8w"]
+
+[ext_resource type="PackedScene" uid="uid://dwt5vo375j1o7" path="res://objects/pool_table.tscn" id="1_puhd0"]
+[ext_resource type="PackedScene" uid="uid://523ffxqc5wj3" path="res://objects/pool_ball.tscn" id="2_1nbiu"]
+[ext_resource type="PackedScene" uid="uid://bogdpxpw064y8" path="res://objects/pool_chalk.tscn" id="3_im7u4"]
+[ext_resource type="PackedScene" uid="uid://d0u6s101elhrj" path="res://objects/pool_rack.tscn" id="4_qdjds"]
+[ext_resource type="PackedScene" uid="uid://dv5hokm6gqhlr" path="res://objects/pool_que.tscn" id="5_xkrsf"]
+
+[node name="PoolRoom" type="Node3D" unique_id=1129055598]
+
+[node name="PoolTable" parent="." unique_id=959849895 instance=ExtResource("1_puhd0")]
+
+[node name="PoolBall" parent="." unique_id=1651359277 instance=ExtResource("2_1nbiu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.033689022, 0.8221158, 0.73231995)
+
+[node name="PoolChalk" parent="." unique_id=1126867554 instance=ExtResource("3_im7u4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6726384, 0.8519598, -0.69326246)
+
+[node name="PoolRack" parent="." unique_id=440333346 instance=ExtResource("4_qdjds")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.054943085, 0.8040904, -0.75985265)
+
+[node name="PoolQue" parent="." unique_id=857415068 instance=ExtResource("5_xkrsf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2182407, 0.23531592, 1.0006188)
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1664981744]
+transform = Transform3D(1, 0, 0, 0, 0.94277835, 0.33342016, 0, -0.33342016, 0.94277835, 0, 1.5522852, 2.4813673)
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=803714470]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9828765, 0)

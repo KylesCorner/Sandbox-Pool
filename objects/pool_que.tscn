@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://dv5hokm6gqhlr"]
+
+[ext_resource type="PackedScene" uid="uid://do87yvyuaufsy" path="res://assets/pool table/FBX/poolStick0.fbx" id="1_gp7h3"]
+[ext_resource type="Texture2D" uid="uid://dbgvhtssx6e7v" path="res://assets/pool table/C4D/tex/poolstick01_base_color.png" id="2_6j55h"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i7bv0"]
+albedo_texture = ExtResource("2_6j55h")
+
+[node name="PoolQue" type="Node3D" unique_id=857415068]
+
+[node name="poolStick0" parent="." unique_id=1496991069 instance=ExtResource("1_gp7h3")]
+
+[node name="poolStick0" parent="poolStick0" index="0" unique_id=958162109]
+material_override = SubResource("StandardMaterial3D_i7bv0")
+
+[editable path="poolStick0"]

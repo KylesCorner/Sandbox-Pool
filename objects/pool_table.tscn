@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://dwt5vo375j1o7"]
+
+[ext_resource type="PackedScene" uid="uid://cnaeqm81hrrto" path="res://assets/pool table/FBX/table.fbx" id="1_4vhsq"]
+[ext_resource type="Texture2D" uid="uid://ddp3xaf34iljk" path="res://assets/pool table/C4D/tex/table_base_color.png" id="2_ltiii"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lokoi"]
+albedo_texture = ExtResource("2_ltiii")
+
+[node name="PoolTable" type="Node3D" unique_id=959849895]
+
+[node name="table" parent="." unique_id=2064752785 instance=ExtResource("1_4vhsq")]
+
+[node name="table" parent="table" index="0" unique_id=1254900593]
+material_override = SubResource("StandardMaterial3D_lokoi")
+
+[editable path="table"]
