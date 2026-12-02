@@ -1,0 +1,26 @@
+[
+  {
+    "before": "var shot_started := false\n",
+    "after": "var shot_started := false\n\n# Safe rack pickup, active only when the triangle is near a ball.\n@export var rack_lift_height: float = 0.18\n@export var rack_clear_radius: float = 0.36\n@export var rack_carry_speed: float = 3.0\nvar rack_safe_hold := false\nvar rack_floor_y := 0.0\nvar rack_saved_layer := 0\nvar rack_saved_mask := 0\nvar rack_saved_freeze := false\nvar rack_level_basis := Basis.IDENTITY\n"
+  },
+  {
+    "before": "func rotate_held(mouse_delta: Vector2, sensitivity: float) -> void:\n\tif not has_held_object():",
+    "after": "func rotate_held(mouse_delta: Vector2, sensitivity: float) -> void:\n\tif rack_safe_hold or not has_held_object():"
+  },
+  {
+    "before": "\t\tif has_held_object():\n\t\t\trelease()\n\t\telse:\n\t\t\t_try_grab()\n\tif not has_held_object():",
+    "after": "\t\tif has_held_object():\n\t\t\tif rack_safe_hold and _rack_near_ball(held_body.global_position):\n\t\t\t\tprint(\"[RACK] Move the rack away from the balls before dropping it.\")\n\t\t\telse:\n\t\t\t\trelease()\n\t\telse:\n\t\t\t_try_grab()\n\tif rack_safe_hold:\n\t\tif has_held_object():\n\t\t\t_update_rack_carry()\n\t\telse:\n\t\t\track_safe_hold = false\n\t\t\theld_body = null\n\t\treturn\n\tif not has_held_object():"
+  },
+  {
+    "before": "func release() -> void:\n\tcancel_shot()",
+    "after": "func release() -> void:\n\tcancel_shot()\n\t_end_rack_carry()"
+  },
+  {
+    "before": "\tbody.sleeping = false\n\tprint(\"[GRAB] Acquired: \", body.name)",
+    "after": "\tbody.sleeping = false\n\tif _is_rack(body) and _rack_near_ball(body.global_position):\n\t\t_begin_rack_carry()\n\tprint(\"[GRAB] Acquired: \", body.name)"
+  },
+  {
+    "before": "# Cue and ball identity are independent of their textures.\n",
+    "after": "\n# Safe rack manipulation runs on the same authority as regular grabbing.\nfunc _is_rack(body: RigidBody3D) -> bool:\n\treturn is_instance_valid(body) and (body.is_in_group(\"pool_rack\") or String(body.name) in [\"PoolRack\", \"Rack\"])\n\nfunc _rack_near_ball(position: Vector3) -> bool:\n\t# Each server room has a separate World3D. Never inspect another room's balls.\n\tvar world := get_world_3d()\n\tfor node in get_tree().get_nodes_in_group(\"grabbable\"):\n\t\tvar ball := node as RigidBody3D\n\t\tif not is_instance_valid(ball) or ball.is_queued_for_deletion() or ball == held_body:\n\t\t\tcontinue\n\t\tif ball.get_world_3d() != world:\n\t\t\tcontinue\n\t\tvar ball_name := String(ball.name)\n\t\tif not (ball.is_in_group(\"pool_ball\") or _is_cue_ball(ball) or ball_name.begins_with(\"Ball\")):\n\t\t\tcontinue\n\t\t# Use the projected footprint, so E cannot drop the rack onto a ball.\n\t\tvar separation := ball.global_position - position\n\t\tseparation.y = 0.0\n\t\tif separation.length_squared() < rack_clear_radius * rack_clear_radius:\n\t\t\treturn true\n\treturn false\n\nfunc _begin_rack_carry() -> void:\n\tvar rack := held_body\n\track_saved_layer = rack.collision_layer\n\track_saved_mask = rack.collision_mask\n\track_saved_freeze = rack.freeze\n\track_safe_hold = true\n\t# Disable contacts BEFORE the lift; no lateral impulse is imparted to balls.\n\track.collision_layer = 0\n\track.collision_mask = 0\n\track.freeze = true\n\track.linear_velocity = Vector3.ZERO\n\track.angular_velocity = Vector3.ZERO\n\tvar pose := rack.global_transform\n\track_floor_y = pose.origin.y + maxf(rack_lift_height, 0.10)\n\tpose.origin.y = rack_floor_y\n\t# Preserve heading, but keep the rack horizontal during protected carry.\n\track_level_basis = Basis(Vector3.UP, pose.basis.orthonormalized().get_euler().y)\n\tpose.basis = rack_level_basis\n\track.global_transform = pose\n\tPhysicsServer3D.body_set_state(rack.get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM, pose)\n\tgrab_offset = Vector3.ZERO\n\tdesired_rotation = rack_level_basis.get_rotation_quaternion()\n\tprint(\"[RACK] Lifted. Move aside and press E to drop.\")\n\nfunc _update_rack_carry() -> void:\n\tvar target := global_position - global_basis.z.normalized() * hold_distance\n\ttarget.y = maxf(target.y, rack_floor_y)\n\tvar pose := held_body.global_transform\n\tpose.origin = pose.origin.move_toward(target, maxf(rack_carry_speed, 0.1) * get_physics_process_delta_time())\n\tpose.origin.y = maxf(pose.origin.y, rack_floor_y)\n\tpose.basis = rack_level_basis\n\theld_body.global_transform = pose\n\tPhysicsServer3D.body_set_state(held_body.get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM, pose)\n\nfunc _end_rack_carry() -> void:\n\tif not rack_safe_hold:\n\t\treturn\n\track_safe_hold = false\n\tif not is_instance_valid(held_body) or held_body.is_queued_for_deletion():\n\t\treturn\n\t# All release paths (drop, reset, disconnect) restore the original physics.\n\theld_body.linear_velocity = Vector3.ZERO\n\theld_body.angular_velocity = Vector3.ZERO\n\theld_body.collision_layer = rack_saved_layer\n\theld_body.collision_mask = rack_saved_mask\n\theld_body.freeze = rack_saved_freeze\n\theld_body.sleeping = false\n\n# Cue and ball identity are independent of their textures.\n"
+  }
+]
