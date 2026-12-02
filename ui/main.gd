@@ -8,8 +8,6 @@ extends Control
 @onready var room_panel: VBoxContainer = %RoomPanel
 @onready var room_list: ItemList = %RoomList
 @onready var room_name: LineEdit = %RoomName
-@onready var unlisted: CheckBox = %Unlisted
-@onready var code_input: LineEdit = %CodeInput
 @onready var status: Label = %Status
 var loading_room := false
 
@@ -31,11 +29,9 @@ func _ready() -> void:
 	connect_button.pressed.connect(_connect_pressed)
 	disconnect_button.pressed.connect(PoolNetwork.disconnect_from_server)
 	%RefreshButton.pressed.connect(PoolNetwork.refresh_rooms)
-	%CreateButton.pressed.connect(func(): PoolNetwork.create_room(room_name.text, player_name.text, unlisted.button_pressed))
+	%CreateButton.pressed.connect(func(): PoolNetwork.create_room(room_name.text, player_name.text, false))
 	%JoinButton.pressed.connect(_join_selected)
-	%JoinCodeButton.pressed.connect(func(): PoolNetwork.join_room(code_input.text, player_name.text))
 	%LeaveButton.pressed.connect(PoolNetwork.leave_room)
-	%CopyCodeButton.pressed.connect(_copy_code)
 	room_list.item_activated.connect(func(_index: int): _join_selected())
 	_set_connection_ui(PoolNetwork.is_connected_to_game())
 	if PoolNetwork.is_connected_to_game():
@@ -48,6 +44,7 @@ func _set_connection_ui(online: bool) -> void:
 	disconnect_button.disabled = not online
 	address.editable = not online
 	%SingleButton.disabled = online
+	%EmptyState.visible = not online
 	browser.visible = online and PoolNetwork.current_room.is_empty()
 	room_panel.visible = online and not PoolNetwork.current_room.is_empty()
 
@@ -97,10 +94,6 @@ func _load_pool_room() -> void:
 		loading_room = false
 		_show_error("Could not load pool room: " + error_string(err))
 		PoolNetwork.leave_room()
-
-func _copy_code() -> void:
-	if not PoolNetwork.current_room.is_empty():
-		DisplayServer.clipboard_set(str(PoolNetwork.current_room["code"]))
 
 func _show_error(message: String) -> void:
 	status.text = message
