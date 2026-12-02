@@ -70,12 +70,28 @@ func update_hold() -> void:
 
 func _try_grab() -> void:
 	ray.force_raycast_update()
-	var body := ray.get_collider() as RigidBody3D
-	if not is_instance_valid(body) or body.freeze or not body.is_in_group("grabbable"):
+	var hit := ray.get_collider()
+	if hit == null:
+		print("[GRAB] Ray missed (reach=", reach, ")")
+		return
+	# E interacts with a button before attempting a rigid body grab.
+	var interactable := hit as Node
+	if interactable != null and interactable.is_in_group("interactable"):
+		if interactable.has_method("activate"):
+			var player := get_parent().get_parent()
+			interactable.call("activate", player)
+		return
+	var body := hit as RigidBody3D
+	if not is_instance_valid(body):
+		print("[GRAB] Blocked by: ", hit)
+		return
+	if body.freeze or not body.is_in_group("grabbable"):
+		print("[GRAB] Rejected: ", body.name, " frozen=", body.freeze, " grabbable=", body.is_in_group("grabbable"))
 		return
 	if body.has_meta("billiards_grabber"):
 		var owner_ref := body.get_meta("billiards_grabber") as WeakRef
 		if owner_ref != null and is_instance_valid(owner_ref.get_ref()):
+			print("[GRAB] Already held: ", body.name)
 			return
 	body.set_meta("billiards_grabber", weakref(self))
 	held_body = body
@@ -87,6 +103,7 @@ func _try_grab() -> void:
 	body.gravity_scale = 0.0
 	body.can_sleep = false
 	body.sleeping = false
+	print("[GRAB] Acquired: ", body.name)
 
 func release() -> void:
 	toggle_pending = false

@@ -1,0 +1,40 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/pool table/FBX/rack.fbx" id="1_mesh"]
+[ext_resource type="Texture2D" path="res://assets/pool table/C4D/tex/ball_red_base_color.png" id="2_tex"]
+
+[sub_resource type="StandardMaterial3D" id="Material_rack"]
+albedo_texture = ExtResource("2_tex")
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(0.022, 0.05006177, 0.416)
+
+[sub_resource type="BoxShape3D" id="Shape_1"]
+size = Vector3(0.022, 0.05006177, 0.39619098)
+
+[sub_resource type="BoxShape3D" id="Shape_2"]
+size = Vector3(0.022, 0.05006177, 0.39619098)
+
+[node name="PoolRack" type="RigidBody3D" groups=["grabbable"]]
+collision_layer = 2
+collision_mask = 3
+
+[node name="RackWall1" type="CollisionShape3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, -0.166)
+shape = SubResource("Shape_0")
+
+[node name="RackWall2" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.85086539, 0, 0.52538375, 0, 1, 0, -0.52538375, 0, 0.85086539, 0.1025, 0, 0)
+shape = SubResource("Shape_1")
+
+[node name="RackWall3" type="CollisionShape3D" parent="."]
+transform = Transform3D(-0.85086539, 0, 0.52538375, 0, 1, 0, -0.52538375, 0, -0.85086539, -0.1025, 0, 0)
+shape = SubResource("Shape_2")
+
+[node name="rack" parent="." instance=ExtResource("1_mesh")]
+transform = Transform3D(1.28, 0, 0, 0, 1, 0, 0, 0, 1.28, 0, 0, 0)
+
+[node name="rack" parent="rack" index="0"]
+material_override = SubResource("Material_rack")
+
+[editable path="rack"]

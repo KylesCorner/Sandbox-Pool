@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" uid="uid://dshrrvekwdnk1" path="res://objects/pool_room.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://dwt5vo375j1o7" path="res://objects/pool_table.tscn" id="1_puhd0"]
-[ext_resource type="PackedScene" uid="uid://523ffxqc5wj3" path="res://objects/pool_ball.tscn" id="2_1nbiu"]
 [ext_resource type="PackedScene" uid="uid://bogdpxpw064y8" path="res://objects/pool_chalk.tscn" id="3_im7u4"]
-[ext_resource type="PackedScene" uid="uid://d0u6s101elhrj" path="res://objects/pool_rack.tscn" id="4_qdjds"]
+[ext_resource type="PackedScene" path="res://objects/ball_set.tscn" id="5_im7u4"]
 [ext_resource type="PackedScene" uid="uid://dv5hokm6gqhlr" path="res://objects/pool_que.tscn" id="5_xkrsf"]
+[ext_resource type="PackedScene" uid="uid://bwpr3nbk8sy5y" path="res://objects/Button.tscn" id="6_qdjds"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_im7u4"]
 size = Vector3(29.349274, 0.3959961, 25.899765)
@@ -21,19 +21,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3883514, 0, -2.6819534)
 shape = SubResource("BoxShape3D_im7u4")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="CollisionShape3D" unique_id=2042081323]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05095005, -0.034962416, -0.015814781)
 mesh = SubResource("BoxMesh_28di1")
 skeleton = NodePath("../..")
 
 [node name="PoolTable" parent="." unique_id=959849895 instance=ExtResource("1_puhd0")]
 
-[node name="PoolBall" parent="." unique_id=1651359277 instance=ExtResource("2_1nbiu")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.033689022, 0.8221158, 0.73231995)
-
 [node name="PoolChalk" parent="." unique_id=1126867554 instance=ExtResource("3_im7u4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6726384, 0.8519598, -0.69326246)
-
-[node name="PoolRack" parent="." unique_id=440333346 instance=ExtResource("4_qdjds")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.054943085, 0.8040904, -0.75985265)
 
 [node name="PoolQue" parent="." unique_id=857415068 instance=ExtResource("5_xkrsf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2182407, 0.23531592, 1.0006188)
@@ -47,3 +42,29 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9828765, 0)
 
 [node name="PlayerSpawn" type="Marker3D" parent="." unique_id=1750736241]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38549566, 5.0481462)
+
+[node name="BallSet" parent="." unique_id=1341267139 instance=ExtResource("5_im7u4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05873567, -0.03121519, 0.052761495)
+
+[node name="ResetButton" parent="." unique_id=1399084730 instance=ExtResource("6_qdjds")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6963114, 0.8469127, -0.9877921)
+
+[node name="Label3D" parent="ResetButton" index="2" unique_id=803775320]
+transform = Transform3D(0.12054189, 0, -0.99270827, 0, 1, 0, 0.99270827, 0, 0.12054189, 0, 0.11015749, 0)
+text = "Reset Table
+"
+font_size = 13
+outline_size = 5
+
+[node name="ExitButton" parent="." unique_id=1898044748 instance=ExtResource("6_qdjds")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6761707, 0.8426513, 1.0251974)
+action = 1
+
+[node name="Label3D" parent="ExitButton" index="2" unique_id=803775320]
+transform = Transform3D(0.04002463, 0, -0.9991987, 0, 1, 0, 0.9991987, 0, 0.04002463, 0, 0.092546105, 0)
+text = "Exit Room"
+font_size = 13
+outline_size = 5
+
+[editable path="ResetButton"]
+[editable path="ExitButton"]

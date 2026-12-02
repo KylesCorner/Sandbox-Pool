@@ -314,7 +314,15 @@ func _spawn_server_player(id: int, code: String) -> void:
 	while slot in used:
 		slot += 1
 	player.set_meta("slot", slot)
-	var spawn_points := [Vector3(0,0.05,2.4), Vector3(0,0.05,-2.4), Vector3(2.4,0.05,0), Vector3(-2.4,0.05,0)]
+	# The committed room floor is centered at Y=0 and is 0.3959961 m thick.
+	# Use the actual top of its BoxShape3D instead of spawning inside it.
+	var floor_y := 0.0
+	var floor_collider := data["world"].get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if floor_collider != null and floor_collider.shape is BoxShape3D:
+		var floor_box := floor_collider.shape as BoxShape3D
+		floor_y = floor_collider.to_global(Vector3(0, floor_box.size.y * 0.5, 0)).y
+	var y := floor_y + 0.03
+	var spawn_points := [Vector3(0,y,2.4), Vector3(0,y,-2.4), Vector3(2.4,y,0), Vector3(-2.4,y,0)]
 	player.position = spawn_points[slot % 4]
 	player.rotation.y = [0.0, PI, PI/2, -PI/2][slot % 4]
 	data["world"].add_child(player)
@@ -344,6 +352,33 @@ func request_reset(code: String) -> void:
 	if membership.get(id, "") != code or not rooms.has(code):
 		return
 	if not _allow_mutation(id):
+		return
+	_reset_room(code)
+
+# Called locally on the authoritative server by a raycast-activated button.
+# Not an RPC: clients cannot directly invoke this method over the network.
+func activate_room_button(player: Node, room: Node, action: int) -> void:
+	if not server_mode or not is_instance_valid(player) or not is_instance_valid(room):
+		return
+	for id in membership.keys():
+		var code: String = membership[id]
+		if not room_worlds.has(code):
+			continue
+		var data: Dictionary = room_worlds[code]
+		if data["world"] != room or data["players"].get(id) != player:
+			continue
+		if action == 0: # RESET_TABLE
+			if _allow_mutation(id):
+				_reset_room(code)
+		elif action == 1: # EXIT_ROOM
+			_remove_member(id)
+			_receive_room.rpc_id(id, {})
+			_broadcast_rooms()
+		return
+
+# Shared by F5 and physical reset buttons.
+func _reset_room(code: String) -> void:
+	if not server_mode or not room_worlds.has(code):
 		return
 	var data: Dictionary = room_worlds[code]
 	for grabber in data["grabbers"].values():

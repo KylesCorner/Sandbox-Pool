@@ -27,7 +27,15 @@ func _ready() -> void:
 			child.queue_free()
 	if not has_node("PoolTable"):
 		Geometry.build(self)
+	# Repair only the two empty imported collision resources in the current scene.
+	_repair_mesh_collider("PoolTable/CollisionShape3D", "PoolTable/table/table", false)
+	_repair_mesh_collider("PoolQue/CollisionShape3D", "PoolQue/poolStick0/poolStick0", true)
 	_collect_bodies(self)
+	# Every rigid body in this room is a movable billiards accessory.
+	for body in bodies.values():
+		body.add_to_group("grabbable")
+		body.collision_layer = 2 # Layer 2: movable accessories
+		body.collision_mask = 3 # Layers 1 and 2: environment and accessories
 	for path in bodies:
 		initial[path] = bodies[path].global_transform
 	var camera := get_node_or_null("Camera3D") as Camera3D
@@ -48,6 +56,48 @@ func _ready() -> void:
 	spawn_player(mode == Mode.SINGLEPLAYER)
 	if mode == Mode.MULTIPLAYER_CLIENT and not PoolNetwork.latest_players.is_empty():
 		_on_world_state(PoolNetwork.latest_state, PoolNetwork.latest_players, PoolNetwork.latest_holding)
+
+# Build missing shapes from the existing FBX mesh in body-local coordinates.
+# Preserve valid custom colliders; do not touch meshes, materials or object transforms.
+func _repair_mesh_collider(collider_path: String, mesh_path: String, convex: bool) -> void:
+	var collider := get_node_or_null(collider_path) as CollisionShape3D
+	if collider == null:
+		return
+	var empty := collider.shape == null
+	if collider.shape is ConvexPolygonShape3D:
+		empty = (collider.shape as ConvexPolygonShape3D).points.size() < 4
+	elif collider.shape is ConcavePolygonShape3D:
+		empty = (collider.shape as ConcavePolygonShape3D).get_faces().is_empty()
+	if not empty:
+		return
+	var source := get_node_or_null(mesh_path) as MeshInstance3D
+	if source == null or source.mesh == null:
+		push_error("[PoolRoom] Missing source mesh for collider: " + collider_path)
+		return
+	var parent_body := collider.get_parent() as Node3D
+	var relative := parent_body.global_transform.affine_inverse() * source.global_transform
+	var vertices := PackedVector3Array()
+	if convex:
+		var hull := source.mesh.create_convex_shape()
+		if hull != null:
+			vertices = hull.points
+	else:
+		vertices = source.mesh.get_faces()
+	if vertices.size() < (4 if convex else 3):
+		push_error("[PoolRoom] Source mesh has insufficient geometry: " + mesh_path)
+		return
+	for i in range(vertices.size()):
+		vertices[i] = relative * vertices[i]
+	collider.transform = Transform3D.IDENTITY
+	if convex:
+		var shape := ConvexPolygonShape3D.new()
+		shape.points = vertices
+		collider.shape = shape
+	else:
+		var shape := ConcavePolygonShape3D.new()
+		shape.set_faces(vertices)
+		collider.shape = shape
+	print("[PoolRoom] Repaired collider: ", collider_path, " vertices=", vertices.size())
 
 func _collect_bodies(node: Node) -> void:
 	if node is RigidBody3D:

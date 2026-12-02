@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://bwpr3nbk8sy5y"]
+
+[ext_resource type="Script" uid="uid://csc1j7oan6gy3" path="res://objects/button.gd" id="1_645dq"]
+[ext_resource type="Texture2D" uid="uid://3mqj0r0vuu1o" path="res://assets/button textur_base.png" id="1_o61h6"]
+[ext_resource type="ArrayMesh" uid="uid://bkwgvle6m1kcs" path="res://assets/button textur.obj" id="2_645dq"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0bj5c"]
+albedo_texture = ExtResource("1_o61h6")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_o61h6"]
+size = Vector3(16.384888, 4.7686796, 16.384888)
+
+[node name="Button" type="StaticBody3D" unique_id=1399084730]
+script = ExtResource("1_645dq")
+
+[node name="ButtonTextur" type="MeshInstance3D" parent="." unique_id=592862753]
+transform = Transform3D(0.01, 0, 0, 0, 0.01, 0, 0, 0, 0.01, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_0bj5c")
+mesh = ExtResource("2_645dq")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=559679494]
+transform = Transform3D(0.01, 0, 0, 0, 0.01, 0, 0, 0, 0.01, 0, 0.0011921691, 0)
+shape = SubResource("BoxShape3D_o61h6")
+
+[node name="Label3D" type="Label3D" parent="." unique_id=803775320]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.039595343, 0)
