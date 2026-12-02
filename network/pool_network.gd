@@ -6,6 +6,10 @@ signal room_list_changed(rooms: Array)
 signal room_changed(room: Dictionary)
 signal request_failed(message: String)
 signal world_state_received(state: Dictionary, players: Dictionary, holding: bool)
+signal cue_shot_state(opened: bool, direction: Vector3, reason: String)
+var shot_commands: Dictionary = {}
+var shot_previews: Dictionary = {}
+var shot_active: Dictionary = {}
 var latest_state: Dictionary = {}
 var latest_players: Dictionary = {}
 var latest_holding := false
@@ -198,6 +202,9 @@ func _clean_player_name(value: String) -> String:
 	return "Player" if value.is_empty() else value
 
 func _remove_member(id: int) -> void:
+	shot_commands.erase(id)
+	shot_previews.erase(id)
+	shot_active.erase(id)
 	pending_input.erase(id)
 	last_input.erase(id)
 	movement.erase(id)
@@ -385,6 +392,8 @@ func _reset_room(code: String) -> void:
 		grabber.release()
 	for member in data["players"]:
 		pending_input.erase(member)
+		shot_commands.erase(member)
+		shot_previews.erase(member)
 	data["world"].call("reset_bodies")
 
 func _physics_process(delta: float) -> void:
@@ -399,16 +408,23 @@ func _physics_process(delta: float) -> void:
 			var input: Dictionary = movement.get(id, {})
 			player.rotation.y = float(input.get("yaw", player.rotation.y))
 			player.head.rotation.x = float(input.get("pitch", 0.0))
-			player.step_movement(Vector2.ZERO if stale else input.get("move", Vector2.ZERO), bool(input.get("sprint", false)), delta)
+			player.step_movement(Vector2.ZERO if stale or grabber.is_aiming() else input.get("move", Vector2.ZERO), bool(input.get("sprint", false)), delta)
 			var action: Dictionary = pending_input.get(id, {})
 			if stale or action.get("release", false):
 				grabber.release()
+				shot_commands.erase(id)
+				shot_previews.erase(id)
 			else:
-				if action.get("toggle", false):
+				_process_cue_shot(id, code, grabber)
+				if action.get("toggle", false) and not grabber.is_aiming():
 					grabber.request_toggle()
-				grabber.adjust_distance(float(action.get("distance", 0.0)))
-				grabber.rotate_held(action.get("rotation", Vector2.ZERO), 0.005)
+				if not grabber.is_aiming():
+					grabber.adjust_distance(float(action.get("distance", 0.0)))
+					grabber.rotate_held(action.get("rotation", Vector2.ZERO), 0.005)
 				grabber.update_hold()
+			if shot_active.has(id) and not grabber.is_aiming():
+				shot_active.erase(id)
+				_receive_cue_shot_state.rpc_id(id, code, false, Vector3.FORWARD, "Shot ended.")
 	pending_input.clear()
 	snapshot_timer += delta
 	if snapshot_timer >= SNAPSHOT_INTERVAL:
@@ -438,3 +454,51 @@ func _receive_world_state(code: String, state: Dictionary, players: Dictionary, 
 		latest_players = players
 		latest_holding = holding
 		world_state_received.emit(state, players, holding)
+
+# Existing movement input remains unchanged. Shot RPCs are queued until the next physics tick.
+@rpc("any_peer", "call_remote", "reliable")
+func request_cue_shot(code: String, operation: int, direction: Vector3, power: float) -> void:
+	if not server_mode:
+		return
+	var id := multiplayer.get_remote_sender_id()
+	if membership.get(id, "") != code or not room_worlds.has(code):
+		return
+	if operation < 0 or operation > 3 or not direction.is_finite() or not is_finite(power):
+		return
+	if operation == 1:
+		# Coalesce slider movement; only the latest preview is needed.
+		if shot_active.has(id):
+			shot_previews[id] = {"direction": direction, "power": clampf(power, 0.0, 1.0)}
+	else:
+		shot_commands[id] = {"op": operation, "direction": direction, "power": clampf(power, 0.0, 1.0)}
+
+func _process_cue_shot(id: int, code: String, grabber: BilliardsGrabber) -> void:
+	var command: Dictionary = shot_commands.get(id, {})
+	shot_commands.erase(id)
+	if not command.is_empty():
+		match int(command["op"]):
+			0: # Begin; server raycast validates held cue and visible cue ball.
+				if not grabber.is_aiming():
+					if grabber.begin_shot():
+						shot_active[id] = true
+						_receive_cue_shot_state.rpc_id(id, code, true, grabber.cue_aim.direction, "")
+					else:
+						_receive_cue_shot_state.rpc_id(id, code, false, Vector3.FORWARD, "Hold the cue and aim at a stationary white ball.")
+			2: # Shoot using the final UI direction and power, not a stale preview.
+				if grabber.is_aiming():
+					var success := grabber.shoot_ball(command["direction"], command["power"])
+					shot_active.erase(id)
+					_receive_cue_shot_state.rpc_id(id, code, false, Vector3.FORWARD, "Shot taken." if success else "Shot cancelled: target no longer valid.")
+			3:
+				grabber.cancel_shot()
+				shot_active.erase(id)
+				_receive_cue_shot_state.rpc_id(id, code, false, Vector3.FORWARD, "Shot cancelled.")
+	var preview: Dictionary = shot_previews.get(id, {})
+	shot_previews.erase(id)
+	if not preview.is_empty() and grabber.is_aiming():
+		grabber.preview_shot(preview["direction"], preview["power"])
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_cue_shot_state(code: String, opened: bool, direction: Vector3, reason: String) -> void:
+	if not server_mode and current_room.get("code", "") == code:
+		cue_shot_state.emit(opened, direction, reason)

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b2nbicsnkdy5b" path="res://player/player.gd" id="1"]
 [ext_resource type="Script" uid="uid://cl1e8yj8lpfj5" path="res://player/grabber.gd" id="2"]
+[ext_resource type="PackedScene" path="res://ui/shot_interface.tscn" id="3_g1dw6"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_28di1"]
 radius = 0.24
@@ -30,11 +31,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 near = 0.04
 
 [node name="Grabber" type="Node3D" parent="Head" unique_id=1879954146]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.7274878, 0)
 script = ExtResource("2")
 
 [node name="GrabRay" type="RayCast3D" parent="Head/Grabber" unique_id=711235545]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7462671, 0)
 target_position = Vector3(0, 0, -3)
 collision_mask = 3
 
@@ -62,3 +61,5 @@ offset_top = -52.0
 offset_bottom = -10.0
 text = "Click to capture mouse"
 horizontal_alignment = 1
+
+[node name="ShotInterface" parent="HUD" unique_id=485659303 instance=ExtResource("3_g1dw6")]

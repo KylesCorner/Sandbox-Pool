@@ -9,6 +9,13 @@ class_name BilliardsGrabber
 @export var rotation_damping: float = 16.0
 @export var max_acceleration: float = 65.0
 @export var break_distance: float = 1.5
+# 0 = detect the narrower end automatically; +/-1 overrides the tip direction.
+@export_range(-1, 1, 1) var cue_tip_sign: int = 0
+@export var max_shot_speed: float = 5.0
+const CueAim = preload("res://player/cue_aim.gd")
+var cue_aim = CueAim.new()
+var shot_started := false
+
 @onready var ray: RayCast3D = $GrabRay
 var held_body: RigidBody3D
 var hold_distance: float = 1.2
@@ -40,6 +47,12 @@ func rotate_held(mouse_delta: Vector2, sensitivity: float) -> void:
 	desired_rotation = (yaw * pitch * desired_rotation).normalized()
 
 func update_hold() -> void:
+	if shot_started:
+		if not _shot_target_valid():
+			cancel_shot()
+		else:
+			cue_aim.update_pose()
+		return
 	if toggle_pending:
 		toggle_pending = false
 		if has_held_object():
@@ -106,6 +119,7 @@ func _try_grab() -> void:
 	print("[GRAB] Acquired: ", body.name)
 
 func release() -> void:
+	cancel_shot()
 	toggle_pending = false
 	if is_instance_valid(held_body) and not held_body.is_queued_for_deletion():
 		held_body.gravity_scale = saved_gravity
@@ -115,3 +129,65 @@ func release() -> void:
 
 func _exit_tree() -> void:
 	release()
+
+# Cue and ball identity are independent of their textures.
+func _is_cue(body: RigidBody3D) -> bool:
+	return is_instance_valid(body) and (body.is_in_group("pool_cue") or String(body.name) in ["PoolQue", "PoolCue", "CueStick"])
+
+func _is_cue_ball(body: RigidBody3D) -> bool:
+	return is_instance_valid(body) and (body.is_in_group("cue_ball") or String(body.name) in ["CueBall", "PoolBall"])
+
+func is_aiming() -> bool:
+	return shot_started
+
+# Called from a physics tick, never by an arbitrary client transform.
+func begin_shot() -> bool:
+	if shot_started or not has_held_object() or not _is_cue(held_body):
+		return false
+	var excluded: Array[RID] = [held_body.get_rid()]
+	var player := get_parent().get_parent() as CollisionObject3D
+	if player != null:
+		excluded.append(player.get_rid())
+	var query := PhysicsRayQueryParameters3D.create(global_position, global_position - global_basis.z.normalized() * reach, ray.collision_mask, excluded)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var target := hit.get("collider") as RigidBody3D
+	if not _is_cue_ball(target) or target.freeze or target.has_meta("billiards_grabber"):
+		return false
+	if target.linear_velocity.length() > 0.15:
+		return false
+	var heading := -global_basis.z
+	heading.y = 0.0
+	if heading.length_squared() < 0.000001:
+		heading = Vector3.FORWARD
+	shot_started = cue_aim.begin(held_body, target, heading.normalized(), cue_tip_sign)
+	return shot_started
+
+func _shot_target_valid() -> bool:
+	if not shot_started or not cue_aim.active() or not has_held_object():
+		return false
+	var target: RigidBody3D = cue_aim.ball
+	return held_body == cue_aim.cue and not target.freeze and not target.has_meta("billiards_grabber") and global_position.distance_to(target.global_position) <= reach + 0.15 and target.linear_velocity.length() <= 0.15
+
+func preview_shot(direction: Vector3, power: float) -> void:
+	if _shot_target_valid():
+		cue_aim.set_preview(direction, power)
+
+func shoot_ball(direction: Vector3, power: float) -> bool:
+	if not _shot_target_valid() or not direction.is_finite() or not is_finite(power):
+		cancel_shot()
+		return false
+	var horizontal := Vector3(direction.x, 0.0, direction.z)
+	if horizontal.length_squared() < 0.000001 or power <= 0.0:
+		cancel_shot()
+		return false
+	var target: RigidBody3D = cue_aim.ball
+	cancel_shot()
+	target.sleeping = false
+	target.apply_central_impulse(horizontal.normalized() * clampf(power, 0.0, 1.0) * max_shot_speed * target.mass)
+	return true
+
+func cancel_shot() -> void:
+	if not shot_started:
+		return
+	shot_started = false
+	cue_aim.restore()
