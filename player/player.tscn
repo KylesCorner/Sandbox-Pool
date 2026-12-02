@@ -32,6 +32,7 @@ near = 0.04
 
 [node name="Grabber" type="Node3D" parent="Head" unique_id=1879954146]
 script = ExtResource("2")
+max_shot_speed = 7.0
 
 [node name="GrabRay" type="RayCast3D" parent="Head/Grabber" unique_id=711235545]
 target_position = Vector3(0, 0, -3)

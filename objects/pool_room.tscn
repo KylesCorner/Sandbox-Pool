@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://objects/ball_set.tscn" id="5_im7u4"]
 [ext_resource type="PackedScene" uid="uid://dv5hokm6gqhlr" path="res://objects/pool_que.tscn" id="5_xkrsf"]
 [ext_resource type="PackedScene" uid="uid://bwpr3nbk8sy5y" path="res://objects/Button.tscn" id="6_qdjds"]
+[ext_resource type="PackedScene" uid="uid://bqwok3y3xal5y" path="res://objects/light.tscn" id="7_xkrsf"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_im7u4"]
 size = Vector3(29.349274, 0.3959961, 25.899765)
@@ -37,14 +38,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2182407, 0.23531592, 1.000
 transform = Transform3D(1, 0, 0, 0, 0.94277835, 0.33342016, 0, -0.33342016, 0.94277835, 0, 1.5522852, 2.4813673)
 current = true
 
-[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=803714470]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9828765, 0)
-
 [node name="PlayerSpawn" type="Marker3D" parent="." unique_id=1750736241]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38549566, 5.0481462)
 
 [node name="BallSet" parent="." unique_id=1341267139 instance=ExtResource("5_im7u4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05873567, -0.03121519, 0.052761495)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.059, -0.045, 0.053)
 
 [node name="ResetButton" parent="." unique_id=1399084730 instance=ExtResource("6_qdjds")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6963114, 0.8469127, -0.9877921)
@@ -65,6 +63,9 @@ transform = Transform3D(0.04002463, 0, -0.9991987, 0, 1, 0, 0.9991987, 0, 0.0400
 text = "Exit Room"
 font_size = 13
 outline_size = 5
+
+[node name="Light" parent="." unique_id=130479644 instance=ExtResource("7_xkrsf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85488415, 4.34447, -1.5470095)
 
 [editable path="ResetButton"]
 [editable path="ExitButton"]

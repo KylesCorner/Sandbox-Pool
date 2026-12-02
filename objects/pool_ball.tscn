@@ -2,11 +2,16 @@
 
 [ext_resource type="PackedScene" uid="uid://cjwnr4lsgrojh" path="res://assets/pool table/FBX/ball_white.fbx" id="1_hwl2c"]
 
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_g1dw6"]
+friction = 0.6
+bounce = 0.4
+
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hwl2c"]
 radius = 0.028575
 height = 0.05715
 
 [node name="PoolBall" type="RigidBody3D" unique_id=210660811]
+physics_material_override = SubResource("PhysicsMaterial_g1dw6")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=21725897]
 transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0, 0)

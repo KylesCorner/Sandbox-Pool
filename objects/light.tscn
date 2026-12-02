@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://bqwok3y3xal5y"]
+
+[ext_resource type="PackedScene" uid="uid://c8mifet2eeth0" path="res://assets/pool table/FBX/light.fbx" id="1_q1r0e"]
+[ext_resource type="Texture2D" uid="uid://bb7grnmrwg5cn" path="res://assets/pool table/C4D/tex/ball_red_base_color.png" id="2_d1ucm"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d1ucm"]
+size = Vector3(0.728664, 2.9100373, 1.8155739)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o80vl"]
+albedo_texture = ExtResource("2_d1ucm")
+
+[node name="Light" type="StaticBody3D" unique_id=130479644]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=337790745]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.83954227, 1.2279572, 1.6509584)
+shape = SubResource("BoxShape3D_d1ucm")
+
+[node name="light" parent="." unique_id=173200042 instance=ExtResource("1_q1r0e")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.83954227, 0, 1.6509584)
+
+[node name="light" parent="light" index="0" unique_id=415099915]
+material_override = SubResource("StandardMaterial3D_o80vl")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1398720590]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8695257, 0, 1.698968)
+light_energy = 1.792
+shadow_enabled = true
+
+[editable path="light"]
