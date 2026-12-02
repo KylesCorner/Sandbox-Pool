@@ -1,0 +1,16 @@
+[Unit]
+Description=Sandbox Pool Godot room server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pool
+WorkingDirectory=/opt/sandbox-pool
+ExecStart=/usr/bin/godot --headless --path /opt/sandbox-pool -- --server
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

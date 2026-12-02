@@ -10,9 +10,8 @@ extends Control
 @onready var room_name: LineEdit = %RoomName
 @onready var unlisted: CheckBox = %Unlisted
 @onready var code_input: LineEdit = %CodeInput
-@onready var room_title: Label = %RoomTitle
-@onready var members: ItemList = %Members
 @onready var status: Label = %Status
+var loading_room := false
 
 func _ready() -> void:
 	if "--server" in OS.get_cmdline_user_args() or OS.has_feature("dedicated_server"):
@@ -23,6 +22,7 @@ func _ready() -> void:
 			get_tree().quit(1)
 		return
 	address.text = PoolNetwork.DEFAULT_URL
+	%SingleButton.pressed.connect(func(): get_tree().change_scene_to_file("res://objects/pool_room.tscn"))
 	PoolNetwork.connected.connect(_connected)
 	PoolNetwork.disconnected.connect(_disconnected)
 	PoolNetwork.room_list_changed.connect(_show_rooms)
@@ -37,12 +37,17 @@ func _ready() -> void:
 	%LeaveButton.pressed.connect(PoolNetwork.leave_room)
 	%CopyCodeButton.pressed.connect(_copy_code)
 	room_list.item_activated.connect(func(_index: int): _join_selected())
-	_set_connection_ui(false)
+	_set_connection_ui(PoolNetwork.is_connected_to_game())
+	if PoolNetwork.is_connected_to_game():
+		_show_rooms(PoolNetwork.public_rooms)
+		PoolNetwork.refresh_rooms()
+		status.text = "Connected. Create or join a room."
 
 func _set_connection_ui(online: bool) -> void:
 	connect_button.disabled = online
 	disconnect_button.disabled = not online
 	address.editable = not online
+	%SingleButton.disabled = online
 	browser.visible = online and PoolNetwork.current_room.is_empty()
 	room_panel.visible = online and not PoolNetwork.current_room.is_empty()
 
@@ -77,24 +82,25 @@ func _join_selected() -> void:
 
 func _show_room(room: Dictionary) -> void:
 	_set_connection_ui(PoolNetwork.is_connected_to_game())
-	members.clear()
 	if room.is_empty():
 		status.text = "Back in room browser."
 		return
-	room_title.text = "%s | Code: %s | %d/%d" % [room["name"], room["code"], room["members"].size(), room["capacity"]]
-	for id in room["members"].keys():
-		var label := str(room["members"][id])
-		if id == room["owner"]:
-			label += " (Owner)"
-		if id == multiplayer.get_unique_id():
-			label += " (You)"
-		members.add_item(label)
-	status.text = "In room. Physics integration comes next."
+	status.text = "Joining pool room..."
+	_load_pool_room.call_deferred()
+
+func _load_pool_room() -> void:
+	if loading_room or PoolNetwork.current_room.is_empty():
+		return
+	loading_room = true
+	var err := get_tree().change_scene_to_file("res://objects/pool_room.tscn")
+	if err != OK:
+		loading_room = false
+		_show_error("Could not load pool room: " + error_string(err))
+		PoolNetwork.leave_room()
 
 func _copy_code() -> void:
 	if not PoolNetwork.current_room.is_empty():
 		DisplayServer.clipboard_set(str(PoolNetwork.current_room["code"]))
-		status.text = "Room code copied (if clipboard access is permitted)."
 
 func _show_error(message: String) -> void:
 	status.text = message

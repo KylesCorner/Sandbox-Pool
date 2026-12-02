@@ -3,63 +3,58 @@
 [ext_resource type="Script" uid="uid://b2nbicsnkdy5b" path="res://player/player.gd" id="1"]
 [ext_resource type="Script" uid="uid://cl1e8yj8lpfj5" path="res://player/grabber.gd" id="2"]
 
-[sub_resource type="CapsuleShape3D" id="Capsule_player"]
-radius = 0.24
-height = 1.75
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_28di1"]
+height = 2.7947998
 
-[node name="Player" type="CharacterBody3D" unique_id=367814471]
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_rkbax"]
+height = 2.7947998
+
+[node name="Player" type="CharacterBody3D" unique_id=839534236]
 collision_layer = 4
 script = ExtResource("1")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=269060433]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
-shape = SubResource("Capsule_player")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1176979170]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3973999, 0)
+mesh = SubResource("CapsuleMesh_28di1")
 
-[node name="Head" type="Node3D" parent="." unique_id=1626800842]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=234540796]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3973999, 0)
+shape = SubResource("CapsuleShape3D_rkbax")
+
+[node name="Head" type="Node3D" parent="." unique_id=249708047]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 
-[node name="Camera3D" type="Camera3D" parent="Head" unique_id=1224064299]
-current = true
+[node name="Camera3D" type="Camera3D" parent="Head" unique_id=1133414109]
 near = 0.04
 
-[node name="Grabber" type="Node3D" parent="Head" unique_id=1635335517]
+[node name="Grabber" type="Node3D" parent="Head" unique_id=1879954146]
 script = ExtResource("2")
 
-[node name="GrabRay" type="RayCast3D" parent="Head/Grabber" unique_id=1992955440]
+[node name="GrabRay" type="RayCast3D" parent="Head/Grabber" unique_id=711235545]
 target_position = Vector3(0, 0, -3)
 collision_mask = 3
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=308929690]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=825326811]
 
-[node name="Crosshair" type="Label" parent="HUD" unique_id=426845445]
+[node name="Crosshair" type="Label" parent="HUD" unique_id=2040640058]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -12.0
-offset_top = -14.0
-offset_right = 12.0
-offset_bottom = 14.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 22
+offset_left = -10.0
+offset_top = -15.0
+offset_right = 10.0
+offset_bottom = 15.0
 text = "+"
 horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Hint" type="Label" parent="HUD" unique_id=1395541407]
+[node name="Hint" type="Label" parent="HUD" unique_id=1915410892]
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -56.0
-offset_bottom = -16.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 5
+offset_top = -52.0
+offset_bottom = -10.0
 text = "Click to capture mouse"
 horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1649569166]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7481923, 0)

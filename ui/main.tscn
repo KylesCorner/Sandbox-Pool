@@ -3,160 +3,154 @@
 [ext_resource type="Script" path="res://ui/main.gd" id="1"]
 
 [node name="Main" type="Control"]
-layout_mode = 3
+
 anchors_preset = 15
+
 anchor_right = 1.0
+
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+
 script = ExtResource("1")
 
 [node name="Margin" type="MarginContainer" parent="."]
-layout_mode = 1
+
 anchors_preset = 15
+
 anchor_right = 1.0
+
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+
 theme_override_constants/margin_left = 32
-theme_override_constants/margin_top = 24
+
 theme_override_constants/margin_right = 32
+
+theme_override_constants/margin_top = 24
+
 theme_override_constants/margin_bottom = 24
 
 [node name="Root" type="VBoxContainer" parent="Margin"]
-layout_mode = 2
+
 theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="Margin/Root"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 32
-text = "VR Pool | Multiplayer"
 
-[node name="Connection" type="HBoxContainer" parent="Margin/Root"]
-layout_mode = 2
-
-
-[node name="Address" type="LineEdit" parent="Margin/Root/Connection"]
 unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
+
+text = "Sandbox Pool | Multiplayer"
+theme_override_font_sizes/font_size = 30
+
+[node name="SingleButton" type="Button" parent="Margin/Root"]
+
+unique_name_in_owner = true
+
+text = "Play offline"
+
+[node name="Address" type="LineEdit" parent="Margin/Root"]
+
+unique_name_in_owner = true
+
 placeholder_text = "WebSocket server URL"
 
-[node name="ConnectButton" type="Button" parent="Margin/Root/Connection"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Connect"
-
-[node name="DisconnectButton" type="Button" parent="Margin/Root/Connection"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Disconnect"
-
 [node name="PlayerName" type="LineEdit" parent="Margin/Root"]
+
 unique_name_in_owner = true
-layout_mode = 2
-placeholder_text = "Display name"
+
 text = "Player"
 max_length = 24
 
+[node name="Connection" type="HBoxContainer" parent="Margin/Root"]
+
+unique_name_in_owner = true
+
+
+
+[node name="ConnectButton" type="Button" parent="Margin/Root/Connection"]
+
+unique_name_in_owner = true
+
+text = "Connect"
+
+[node name="DisconnectButton" type="Button" parent="Margin/Root/Connection"]
+
+unique_name_in_owner = true
+
+text = "Disconnect"
+
 [node name="Browser" type="VBoxContainer" parent="Margin/Root"]
+
 unique_name_in_owner = true
-layout_mode = 2
+
 size_flags_vertical = 3
-theme_override_constants/separation = 8
 
-[node name="Header" type="HBoxContainer" parent="Margin/Root/Browser"]
-layout_mode = 2
+[node name="RefreshButton" type="Button" parent="Margin/Root/Browser"]
 
-
-[node name="Label" type="Label" parent="Margin/Root/Browser/Header"]
-layout_mode = 2
-text = "Public rooms"
-size_flags_horizontal = 3
-
-[node name="RefreshButton" type="Button" parent="Margin/Root/Browser/Header"]
 unique_name_in_owner = true
-layout_mode = 2
-text = "Refresh"
+
+text = "Refresh rooms"
 
 [node name="RoomList" type="ItemList" parent="Margin/Root/Browser"]
+
 unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 3
+
 custom_minimum_size = Vector2(0, 150)
+size_flags_vertical = 3
 
 [node name="JoinButton" type="Button" parent="Margin/Root/Browser"]
+
 unique_name_in_owner = true
-layout_mode = 2
+
 text = "Join selected room"
 
-[node name="CreateRow" type="HBoxContainer" parent="Margin/Root/Browser"]
-layout_mode = 2
+[node name="RoomName" type="LineEdit" parent="Margin/Root/Browser"]
 
-
-[node name="RoomName" type="LineEdit" parent="Margin/Root/Browser/CreateRow"]
 unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
+
 placeholder_text = "New room name"
-max_length = 48
 
-[node name="Unlisted" type="CheckBox" parent="Margin/Root/Browser/CreateRow"]
+[node name="Unlisted" type="CheckBox" parent="Margin/Root/Browser"]
+
 unique_name_in_owner = true
-layout_mode = 2
+
 text = "Unlisted"
 
-[node name="CreateButton" type="Button" parent="Margin/Root/Browser/CreateRow"]
+[node name="CreateButton" type="Button" parent="Margin/Root/Browser"]
+
 unique_name_in_owner = true
-layout_mode = 2
+
 text = "Create room"
 
-[node name="CodeRow" type="HBoxContainer" parent="Margin/Root/Browser"]
-layout_mode = 2
+[node name="CodeInput" type="LineEdit" parent="Margin/Root/Browser"]
 
-
-[node name="CodeInput" type="LineEdit" parent="Margin/Root/Browser/CodeRow"]
 unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
+
 placeholder_text = "Room code"
-max_length = 8
 
-[node name="JoinCodeButton" type="Button" parent="Margin/Root/Browser/CodeRow"]
+[node name="JoinCodeButton" type="Button" parent="Margin/Root/Browser"]
+
 unique_name_in_owner = true
-layout_mode = 2
+
 text = "Join by code"
 
 [node name="RoomPanel" type="VBoxContainer" parent="Margin/Root"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 8
 
-[node name="RoomTitle" type="Label" parent="Margin/Root/RoomPanel"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 21
-autowrap_mode = 2
 
-[node name="Members" type="ItemList" parent="Margin/Root/RoomPanel"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 3
-custom_minimum_size = Vector2(0, 150)
+
 
 [node name="CopyCodeButton" type="Button" parent="Margin/Root/RoomPanel"]
+
 unique_name_in_owner = true
-layout_mode = 2
+
 text = "Copy room code"
 
 [node name="LeaveButton" type="Button" parent="Margin/Root/RoomPanel"]
+
 unique_name_in_owner = true
-layout_mode = 2
+
 text = "Leave room"
 
 [node name="Status" type="Label" parent="Margin/Root"]
+
 unique_name_in_owner = true
-layout_mode = 2
-text = "Connect to a server to begin."
-autowrap_mode = 2
+
+text = "Connect to a server or play offline."

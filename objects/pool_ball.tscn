@@ -2,7 +2,15 @@
 
 [ext_resource type="PackedScene" uid="uid://cjwnr4lsgrojh" path="res://assets/pool table/FBX/ball_white.fbx" id="1_hwl2c"]
 
-[node name="PoolBall" type="Node3D" unique_id=1651359277]
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hwl2c"]
+radius = 0.028575
+height = 0.05715
+
+[node name="PoolBall" type="RigidBody3D" unique_id=210660811]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=21725897]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("CapsuleShape3D_hwl2c")
 
 [node name="ball_white" parent="." unique_id=1926828168 instance=ExtResource("1_hwl2c")]
 

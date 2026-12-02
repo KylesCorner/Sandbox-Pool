@@ -1,43 +1,51 @@
 extends Node
-## Shared RPC endpoint: keep the same autoload name on server and client.
 
 signal connected
 signal disconnected(reason: String)
 signal room_list_changed(rooms: Array)
 signal room_changed(room: Dictionary)
 signal request_failed(message: String)
+signal world_state_received(state: Dictionary, players: Dictionary, holding: bool)
+var latest_state: Dictionary = {}
+var latest_players: Dictionary = {}
+var latest_holding := false
+var movement: Dictionary = {}
 
 const PORT := 7000
 const MAX_PLAYERS := 4
 const MAX_ROOMS := 32
 const MAX_CONNECTIONS := 128
 const SERVER_ID := 1
-# Change this to your public wss:// URL before exporting to itch.io.
 const DEFAULT_URL := "ws://127.0.0.1:7000"
+const ROOM_PATH := "res://objects/pool_room.tscn"
+const SNAPSHOT_INTERVAL := 0.05
 
 var socket: WebSocketMultiplayerPeer
 var server_mode := false
-var rooms: Dictionary = {} # code -> room dictionary (server only)
-var membership: Dictionary = {} # peer ID -> room code (server only)
+var rooms: Dictionary = {}
+var membership: Dictionary = {}
 var last_mutation: Dictionary = {}
-var current_room: Dictionary = {} # client copy
+var room_worlds: Dictionary = {}
+var current_room: Dictionary = {}
 var public_rooms: Array = []
+var snapshot_timer := 0.0
+var last_input: Dictionary = {}
+var pending_input: Dictionary = {}
 
 func _ready() -> void:
 	multiplayer.connected_to_server.connect(_on_connected)
-	multiplayer.connection_failed.connect(_on_connection_failed)
-	multiplayer.server_disconnected.connect(_on_server_disconnected)
+	multiplayer.connection_failed.connect(func(): _clear_client("Connection failed."))
+	multiplayer.server_disconnected.connect(func(): _clear_client("Server disconnected."))
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 
-func start_server(bind_address: String = "127.0.0.1", port: int = PORT) -> Error:
+func start_server(bind_address: String = "0.0.0.0", port: int = PORT) -> Error:
 	var candidate := WebSocketMultiplayerPeer.new()
 	var err := candidate.create_server(port, bind_address)
 	if err != OK:
 		return err
 	server_mode = true
 	socket = candidate
-	# Clients only need to talk to peer 1, never directly to other clients.
 	var api := multiplayer as SceneMultiplayer
 	if api != null:
 		api.server_relay = false
@@ -61,9 +69,8 @@ func is_connected_to_game() -> bool:
 	return socket != null and not server_mode and socket.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
 
 func disconnect_from_server() -> void:
-	if server_mode:
-		return
-	_clear_client("Disconnected.")
+	if not server_mode:
+		_clear_client("Disconnected.")
 
 func _clear_client(reason: String) -> void:
 	var old := socket
@@ -72,6 +79,8 @@ func _clear_client(reason: String) -> void:
 	if old != null:
 		old.close()
 	current_room = {}
+	latest_state.clear()
+	latest_players.clear()
 	public_rooms = []
 	room_changed.emit(current_room)
 	room_list_changed.emit(public_rooms)
@@ -81,24 +90,16 @@ func _on_connected() -> void:
 	connected.emit()
 	refresh_rooms()
 
-func _on_connection_failed() -> void:
-	_clear_client("Connection failed.")
-
-func _on_server_disconnected() -> void:
-	_clear_client("Server disconnected.")
-
 func _on_peer_connected(id: int) -> void:
 	if server_mode and multiplayer.get_peers().size() > MAX_CONNECTIONS:
 		socket.disconnect_peer(id)
 
 func _on_peer_disconnected(id: int) -> void:
-	if not server_mode:
-		return
-	last_mutation.erase(id)
-	_remove_member(id)
-	_broadcast_rooms()
+	if server_mode:
+		last_mutation.erase(id)
+		_remove_member(id)
+		_broadcast_rooms()
 
-# Client API ---------------------------------------------------------------
 func refresh_rooms() -> void:
 	if is_connected_to_game():
 		request_rooms.rpc_id(SERVER_ID)
@@ -115,7 +116,6 @@ func leave_room() -> void:
 	if is_connected_to_game():
 		request_leave.rpc_id(SERVER_ID)
 
-# Server RPCs --------------------------------------------------------------
 @rpc("any_peer", "call_remote", "reliable")
 func request_rooms() -> void:
 	if server_mode:
@@ -141,10 +141,12 @@ func request_create(room_name: String, player_name: String, unlisted: bool) -> v
 	var code := Crypto.new().generate_random_bytes(4).hex_encode().to_upper()
 	while rooms.has(code):
 		code = Crypto.new().generate_random_bytes(4).hex_encode().to_upper()
+	if not _create_room_world(code):
+		_fail(id, "Physics room initialization failed. Check server log.")
+		return
 	rooms[code] = {"code": code, "name": room_name, "owner": id, "unlisted": unlisted, "members": {id: _clean_player_name(player_name)}}
 	membership[id] = code
-	# TODO: instantiate one isolated authoritative physics world here.
-	print("Created room ", code)
+	_spawn_server_player(id, code)
 	_send_room(code)
 	_broadcast_rooms()
 
@@ -168,6 +170,7 @@ func request_join(code: String, player_name: String) -> void:
 		return
 	members[id] = _clean_player_name(player_name)
 	membership[id] = code
+	_spawn_server_player(id, code)
 	_send_room(code)
 	_broadcast_rooms()
 
@@ -176,16 +179,14 @@ func request_leave() -> void:
 	if not server_mode:
 		return
 	var id := multiplayer.get_remote_sender_id()
-	if not _allow_mutation(id):
-		return
 	_remove_member(id)
 	_receive_room.rpc_id(id, {})
 	_broadcast_rooms()
 
 func _allow_mutation(id: int) -> bool:
+	var now := Time.get_ticks_msec()
 	if id <= SERVER_ID:
 		return false
-	var now := Time.get_ticks_msec()
 	if last_mutation.has(id) and now - int(last_mutation[id]) < 350:
 		_fail(id, "Please wait before trying again.")
 		return false
@@ -197,17 +198,30 @@ func _clean_player_name(value: String) -> String:
 	return "Player" if value.is_empty() else value
 
 func _remove_member(id: int) -> void:
+	pending_input.erase(id)
+	last_input.erase(id)
+	movement.erase(id)
 	if not membership.has(id):
 		return
 	var code: String = membership[id]
+	var grabbers: Dictionary = room_worlds[code]["grabbers"]
+	if grabbers.has(id):
+		var grabber: BilliardsGrabber = grabbers[id]
+		grabber.release()
+		grabbers.erase(id)
+	var players: Dictionary = room_worlds[code]["players"]
+	if players.has(id):
+		players[id].queue_free()
+		players.erase(id)
 	membership.erase(id)
 	var room: Dictionary = rooms[code]
 	var members: Dictionary = room["members"]
 	members.erase(id)
 	if members.is_empty():
-		# TODO: free this room's authoritative physics world here.
+		var viewport: SubViewport = room_worlds[code]["viewport"]
+		viewport.queue_free()
+		room_worlds.erase(code)
 		rooms.erase(code)
-		print("Deleted room ", code)
 		return
 	if room["owner"] == id:
 		room["owner"] = members.keys()[0]
@@ -235,7 +249,6 @@ func _send_room(code: String) -> void:
 func _fail(id: int, message: String) -> void:
 	_receive_error.rpc_id(id, message)
 
-# Client RPCs --------------------------------------------------------------
 @rpc("authority", "call_remote", "reliable")
 func _receive_rooms(data: Array) -> void:
 	if not server_mode:
@@ -245,6 +258,10 @@ func _receive_rooms(data: Array) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _receive_room(data: Dictionary) -> void:
 	if not server_mode:
+		if current_room.get("code", "") != data.get("code", ""):
+			latest_state.clear()
+			latest_players.clear()
+			latest_holding = false
 		current_room = data
 		room_changed.emit(data)
 
@@ -252,3 +269,137 @@ func _receive_room(data: Dictionary) -> void:
 func _receive_error(message: String) -> void:
 	if not server_mode:
 		request_failed.emit(message)
+
+# Independent physics space per room. Load dynamically to avoid cyclic preloads.
+func _create_room_world(code: String) -> bool:
+	var scene := load(ROOM_PATH) as PackedScene
+	if scene == null:
+		return false
+	var world := scene.instantiate() as Node3D
+	if world == null:
+		return false
+	if not world.has_method("get_body_map"):
+		push_error("Attach the replacement pool_room.gd to PoolRoom.")
+		world.free()
+		return false
+	var viewport := SubViewport.new()
+	viewport.name = "Room_" + code
+	viewport.own_world_3d = true
+	viewport.size = Vector2i(2, 2)
+	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(viewport)
+	viewport.add_child(world)
+	var bodies: Dictionary = world.call("get_body_map")
+	if bodies.is_empty():
+		push_error("No RigidBody3D nodes in pool room.")
+		viewport.queue_free()
+		return false
+	room_worlds[code] = {"viewport": viewport, "world": world, "bodies": bodies, "grabbers": {}, "players": {}, "initial": {}}
+	for path in bodies:
+		room_worlds[code]["initial"][path] = bodies[path].global_transform
+	print("[SERVER] Room %s physics bodies: %s" % [code, str(bodies.keys())])
+	return true
+
+func _spawn_server_player(id: int, code: String) -> void:
+	var data: Dictionary = room_worlds[code]
+	var scene := load("res://player/player.tscn") as PackedScene
+	var player := scene.instantiate() as BilliardsPlayer
+	player.name = "ServerPlayer_" + str(id)
+	player.server_controlled = true
+	player.allow_local_grab = false
+	var slot := 0
+	var used: Array = []
+	for other in data["players"].values():
+		used.append(other.get_meta("slot"))
+	while slot in used:
+		slot += 1
+	player.set_meta("slot", slot)
+	var spawn_points := [Vector3(0,0.05,2.4), Vector3(0,0.05,-2.4), Vector3(2.4,0.05,0), Vector3(-2.4,0.05,0)]
+	player.position = spawn_points[slot % 4]
+	player.rotation.y = [0.0, PI, PI/2, -PI/2][slot % 4]
+	data["world"].add_child(player)
+	data["players"][id] = player
+	data["grabbers"][id] = player.grabber
+	movement[id] = {"move": Vector2.ZERO, "sprint": false, "yaw": player.rotation.y, "pitch": 0.0}
+
+@rpc("any_peer", "call_remote", "reliable")
+func submit_input(code: String, move: Vector2, sprint: bool, yaw: float, pitch: float, toggle: bool, release: bool, distance: float, rotation_delta: Vector2) -> void:
+	if not server_mode:
+		return
+	var id := multiplayer.get_remote_sender_id()
+	if membership.get(id, "") != code or not room_worlds.has(code):
+		return
+	if not move.is_finite() or not is_finite(yaw) or not is_finite(pitch) or not is_finite(distance) or not rotation_delta.is_finite():
+		return
+	movement[id] = {"move": move.limit_length(1.0), "sprint": sprint, "yaw": wrapf(yaw, -PI, PI), "pitch": clampf(pitch, -1.48, 1.48)}
+	var old: Dictionary = pending_input.get(id, {})
+	pending_input[id] = {"toggle": bool(old.get("toggle", false)) != toggle, "release": bool(old.get("release", false)) or release, "distance": clampf(float(old.get("distance", 0.0)) + distance, -0.6, 0.6), "rotation": (old.get("rotation", Vector2.ZERO) + rotation_delta).limit_length(100.0)}
+	last_input[id] = Time.get_ticks_msec()
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_reset(code: String) -> void:
+	if not server_mode:
+		return
+	var id := multiplayer.get_remote_sender_id()
+	if membership.get(id, "") != code or not rooms.has(code):
+		return
+	if not _allow_mutation(id):
+		return
+	var data: Dictionary = room_worlds[code]
+	for grabber in data["grabbers"].values():
+		grabber.release()
+	for member in data["players"]:
+		pending_input.erase(member)
+	data["world"].call("reset_bodies")
+
+func _physics_process(delta: float) -> void:
+	if not server_mode:
+		return
+	for code in room_worlds:
+		var data: Dictionary = room_worlds[code]
+		for id in data["players"]:
+			var player: BilliardsPlayer = data["players"][id]
+			var grabber: BilliardsGrabber = player.grabber
+			var stale := Time.get_ticks_msec() - int(last_input.get(id, 0)) > 1000
+			var input: Dictionary = movement.get(id, {})
+			player.rotation.y = float(input.get("yaw", player.rotation.y))
+			player.head.rotation.x = float(input.get("pitch", 0.0))
+			player.step_movement(Vector2.ZERO if stale else input.get("move", Vector2.ZERO), bool(input.get("sprint", false)), delta)
+			var action: Dictionary = pending_input.get(id, {})
+			if stale or action.get("release", false):
+				grabber.release()
+			else:
+				if action.get("toggle", false):
+					grabber.request_toggle()
+				grabber.adjust_distance(float(action.get("distance", 0.0)))
+				grabber.rotate_held(action.get("rotation", Vector2.ZERO), 0.005)
+				grabber.update_hold()
+	pending_input.clear()
+	snapshot_timer += delta
+	if snapshot_timer >= SNAPSHOT_INTERVAL:
+		snapshot_timer = fmod(snapshot_timer, SNAPSHOT_INTERVAL)
+		for code in room_worlds:
+			_broadcast_world_state(code)
+
+func _broadcast_world_state(code: String) -> void:
+	var data: Dictionary = room_worlds[code]
+	var state: Dictionary = {}
+	var players: Dictionary = {}
+	for path in data["bodies"]:
+		var body: RigidBody3D = data["bodies"][path]
+		if is_instance_valid(body):
+			state[path] = body.global_transform
+	for id in data["players"]:
+		var player: BilliardsPlayer = data["players"][id]
+		players[id] = {"transform": player.global_transform, "pitch": player.head.rotation.x, "name": rooms[code]["members"][id]}
+	for id in rooms[code]["members"]:
+		var holding: bool = data["grabbers"][id].has_held_object()
+		_receive_world_state.rpc_id(id, code, state, players, holding)
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_world_state(code: String, state: Dictionary, players: Dictionary, holding: bool) -> void:
+	if not server_mode and current_room.get("code", "") == code:
+		latest_state = state
+		latest_players = players
+		latest_holding = holding
+		world_state_received.emit(state, players, holding)

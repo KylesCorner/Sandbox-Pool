@@ -1,12 +1,28 @@
 [gd_scene format=3 uid="uid://bja6le0xmhg8w"]
 
+[ext_resource type="Script" uid="uid://dshrrvekwdnk1" path="res://objects/pool_room.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://dwt5vo375j1o7" path="res://objects/pool_table.tscn" id="1_puhd0"]
 [ext_resource type="PackedScene" uid="uid://523ffxqc5wj3" path="res://objects/pool_ball.tscn" id="2_1nbiu"]
 [ext_resource type="PackedScene" uid="uid://bogdpxpw064y8" path="res://objects/pool_chalk.tscn" id="3_im7u4"]
 [ext_resource type="PackedScene" uid="uid://d0u6s101elhrj" path="res://objects/pool_rack.tscn" id="4_qdjds"]
 [ext_resource type="PackedScene" uid="uid://dv5hokm6gqhlr" path="res://objects/pool_que.tscn" id="5_xkrsf"]
 
-[node name="PoolRoom" type="Node3D" unique_id=1129055598]
+[sub_resource type="BoxShape3D" id="BoxShape3D_im7u4"]
+size = Vector3(29.349274, 0.3959961, 25.899765)
+
+[sub_resource type="BoxMesh" id="BoxMesh_28di1"]
+size = Vector3(29.349274, 0.3959961, 25.899765)
+
+[node name="PoolRoom" type="StaticBody3D" unique_id=45358056]
+script = ExtResource("1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1157380094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3883514, 0, -2.6819534)
+shape = SubResource("BoxShape3D_im7u4")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CollisionShape3D" unique_id=2042081323]
+mesh = SubResource("BoxMesh_28di1")
+skeleton = NodePath("../..")
 
 [node name="PoolTable" parent="." unique_id=959849895 instance=ExtResource("1_puhd0")]
 
@@ -24,6 +40,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2182407, 0.23531592, 1.000
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1664981744]
 transform = Transform3D(1, 0, 0, 0, 0.94277835, 0.33342016, 0, -0.33342016, 0.94277835, 0, 1.5522852, 2.4813673)
+current = true
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=803714470]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9828765, 0)
+
+[node name="PlayerSpawn" type="Marker3D" parent="." unique_id=1750736241]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38549566, 5.0481462)

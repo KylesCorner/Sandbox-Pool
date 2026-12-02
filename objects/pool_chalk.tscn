@@ -2,7 +2,13 @@
 
 [ext_resource type="PackedScene" uid="uid://conwgytrd045n" path="res://assets/pool table/FBX/chalk.fbx" id="1_xghue"]
 
-[node name="PoolChalk" type="Node3D" unique_id=1126867554]
+[sub_resource type="BoxShape3D" id="BoxShape3D_xghue"]
+size = Vector3(0.017125, 0.017125, 0.017125)
+
+[node name="PoolChalk" type="RigidBody3D" unique_id=74308998]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1225045598]
+shape = SubResource("BoxShape3D_xghue")
 
 [node name="chalk" parent="." unique_id=414986549 instance=ExtResource("1_xghue")]
 
