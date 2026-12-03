@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://kyunsugdrs4j"]
+
+[ext_resource type="PackedScene" uid="uid://bwpr3nbk8sy5y" path="res://objects/Button.tscn" id="1_button"]
+[ext_resource type="Script" uid="uid://dxvffmdcfbfcx" path="res://objects/credits_button.gd" id="2_credits"]
+
+[node name="CreditsButton" unique_id=1519932761 instance=ExtResource("1_button")]
+script = ExtResource("2_credits")
+reach = 3.0
+
+[node name="Label3D" parent="." index="2" unique_id=803775320]
+transform = Transform3D(-0.12054189, 0, 0.99270827, 0, 1, 0, -0.99270827, 0, -0.12054189, 0, 0.11015749, 0)
+text = "Credits"
+font_size = 13
+outline_size = 5

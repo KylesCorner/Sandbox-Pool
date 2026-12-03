@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" uid="uid://dv5hokm6gqhlr" path="res://objects/pool_que.tscn" id="5_xkrsf"]
 [ext_resource type="PackedScene" uid="uid://bwpr3nbk8sy5y" path="res://objects/Button.tscn" id="6_qdjds"]
 [ext_resource type="PackedScene" uid="uid://bqwok3y3xal5y" path="res://objects/light.tscn" id="7_xkrsf"]
+[ext_resource type="PackedScene" path="res://objects/credits_button.tscn" id="8_credits"]
+[ext_resource type="Script" path="res://objects/ball_collision_audio.gd" id="9_ballaudio"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_im7u4"]
 size = Vector3(29.349274, 0.3959961, 25.899765)
@@ -66,6 +68,12 @@ outline_size = 5
 
 [node name="Light" parent="." unique_id=130479644 instance=ExtResource("7_xkrsf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85488415, 4.34447, -1.5470095)
+
+[node name="CreditsButton" parent="." instance=ExtResource("8_credits")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6963114, 0.8469127, -0.9877921)
+
+[node name="BallCollisionAudio" type="Node3D" parent="."]
+script = ExtResource("9_ballaudio")
 
 [editable path="ResetButton"]
 [editable path="ExitButton"]
