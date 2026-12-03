@@ -46,9 +46,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6726384, 0.8519598, -0.693
 [node name="PoolQue" parent="." unique_id=857415068 instance=ExtResource("5_xkrsf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2182407, 0.23531592, 1.0006188)
 
-[node name="PoolQue2" parent="." unique_id=1774611872 instance=ExtResource("5_xkrsf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2182407, 0.23531592, 1.3263034)
-
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1664981744]
 transform = Transform3D(1, 0, 0, 0, 0.94277835, 0.33342016, 0, -0.33342016, 0.94277835, 0, 1.5522852, 2.4813673)
 current = true
