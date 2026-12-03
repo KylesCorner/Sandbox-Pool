@@ -17,6 +17,15 @@ size = Vector3(29.349274, 0.3959961, 25.899765)
 [sub_resource type="BoxMesh" id="BoxMesh_28di1"]
 size = Vector3(29.349274, 0.3959961, 25.899765)
 
+[sub_resource type="Environment" id="Environment_28di1"]
+background_mode = 1
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lixgu"]
+size = Vector3(1, 2.293457, 26.098267)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_28di1"]
+size = Vector3(29.946014, 2.3686523, 1)
+
 [node name="PoolRoom" type="StaticBody3D" unique_id=45358056]
 script = ExtResource("1")
 
@@ -36,6 +45,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6726384, 0.8519598, -0.693
 
 [node name="PoolQue" parent="." unique_id=857415068 instance=ExtResource("5_xkrsf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2182407, 0.23531592, 1.0006188)
+
+[node name="PoolQue2" parent="." unique_id=1774611872 instance=ExtResource("5_xkrsf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2182407, 0.23531592, 1.3263034)
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1664981744]
 transform = Transform3D(1, 0, 0, 0, 0.94277835, 0.33342016, 0, -0.33342016, 0.94277835, 0, 1.5522852, 2.4813673)
@@ -68,7 +80,7 @@ font_size = 13
 outline_size = 5
 
 [node name="Light" parent="." unique_id=130479644 instance=ExtResource("7_xkrsf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85488415, 4.34447, -1.5470095)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85488415, 3.2990375, -1.5470095)
 
 [node name="CreditsButton" parent="." unique_id=432948456 instance=ExtResource("8_credits")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6963114, 0.8469127, -0.9877921)
