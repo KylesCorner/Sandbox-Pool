@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://bqwok3y3xal5y" path="res://objects/light.tscn" id="7_xkrsf"]
 [ext_resource type="PackedScene" uid="uid://kyunsugdrs4j" path="res://objects/credits_button.tscn" id="8_credits"]
 [ext_resource type="Script" uid="uid://cnkmp48qalaqi" path="res://objects/ball_collision_audio.gd" id="9_ballaudio"]
+[ext_resource type="AudioStream" uid="uid://dbxvponucyfa1" path="res://assets/148088__ironsoup__acousticdjango.mp3" id="10_ajbxo"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_im7u4"]
 size = Vector3(29.349274, 0.3959961, 25.899765)
@@ -87,26 +88,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6963114, 0.8469127, -0.9877
 [node name="BallCollisionAudio" type="Node3D" parent="." unique_id=1102859094]
 script = ExtResource("9_ballaudio")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=142479856]
-environment = SubResource("Environment_28di1")
-
-[node name="Map Bounderies" type="StaticBody3D" parent="." unique_id=1556509108]
-
-[node name="CollisionShape3D4" type="CollisionShape3D" parent="Map Bounderies" unique_id=1096359861]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.872707, 1.293457, -2.3699074)
-shape = SubResource("BoxShape3D_lixgu")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Map Bounderies" unique_id=1393330087]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.543, 0, 9.419418)
-shape = SubResource("BoxShape3D_28di1")
-
-[node name="CollisionShape3D2" type="CollisionShape3D" parent="Map Bounderies" unique_id=1068325396]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.543, 0, -15.078725)
-shape = SubResource("BoxShape3D_28di1")
-
-[node name="CollisionShape3D3" type="CollisionShape3D" parent="Map Bounderies" unique_id=273425619]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.94697, 0.6467285, -2.515564)
-shape = SubResource("BoxShape3D_lixgu")
+[node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="." unique_id=2146695861]
+stream = ExtResource("10_ajbxo")
 
 [editable path="ResetButton"]
 [editable path="ExitButton"]

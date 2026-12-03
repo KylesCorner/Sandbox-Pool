@@ -14,6 +14,7 @@ var targets: Dictionary = {}
 var leaving := false
 
 func _ready() -> void:
+	$AudioStreamPlayer3D.play()
 	if PoolNetwork.server_mode:
 		mode = Mode.DEDICATED_SERVER
 	elif PoolNetwork.is_connected_to_game() and not PoolNetwork.current_room.is_empty():
