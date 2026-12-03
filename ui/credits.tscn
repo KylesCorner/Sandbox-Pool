@@ -10,6 +10,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_credits")
+scroll_speed = null
 
 [node name="Background" type="ColorRect" parent="." unique_id=179852023]
 layout_mode = 1
@@ -60,20 +61,10 @@ text = "[center]
 
 
 [b]Game Design & Programming[/b]
-Your Name Here
-
-[b]Multiplayer & Networking[/b]
-Your Name Here
-
-[b]Physics & Table Setup[/b]
-Your Name Here
-
-[b]Procedural Audio[/b]
-Ball collision sounds synthesized in real time with AudioStreamGenerator
-Based on the CS 391 Procedural Audio Lab
+Kyle Krstulich and Ingrid Bailey
 
 [b]3D Models & Textures[/b]
-Pool table, cue, chalk and ball assets — Asset Author Here
+Pool table, cue, chalk and ball assets — Devil’s Workshop
 
 [b]Engine[/b]
 Made with Godot Engine — godotengine.org

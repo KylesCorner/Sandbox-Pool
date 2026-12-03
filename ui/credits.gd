@@ -46,7 +46,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		auto_scroll = false
 
 func _back_to_table() -> void:
-	get_tree().change_scene_to_file.call_deferred(POOL_ROOM_SCENE)
+	get_tree().chwss://skirts-constitution-goal-town.trycloudflare.comange_scene_to_file.call_deferred(POOL_ROOM_SCENE)
 
 func _back_to_menu() -> void:
 	if PoolNetwork.is_connected_to_game() and not PoolNetwork.current_room.is_empty():
