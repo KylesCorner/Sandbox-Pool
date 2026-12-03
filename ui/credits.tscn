@@ -1,0 +1,107 @@
+[gd_scene format=3 uid="uid://ckv68cw2vkqnq"]
+
+[ext_resource type="Script" uid="uid://duq6fpqq0wrb" path="res://ui/credits.gd" id="1_credits"]
+
+[node name="Credits" type="Control" unique_id=895432491]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_credits")
+
+[node name="Background" type="ColorRect" parent="." unique_id=179852023]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.039, 0.161, 0.098, 1)
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=1728457500]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 32
+
+[node name="Root" type="VBoxContainer" parent="Margin" unique_id=1126543848]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Margin/Root" unique_id=601632481]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.87, 0.6, 1)
+theme_override_font_sizes/font_size = 40
+text = "Sandbox Pool — Credits"
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/Root" unique_id=1405374279]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="CreditsText" type="RichTextLabel" parent="Margin/Root/Scroll" unique_id=226350271]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/normal_font_size = 20
+theme_override_font_sizes/bold_font_size = 24
+bbcode_enabled = true
+text = "[center]
+
+
+
+[b]Game Design & Programming[/b]
+Your Name Here
+
+[b]Multiplayer & Networking[/b]
+Your Name Here
+
+[b]Physics & Table Setup[/b]
+Your Name Here
+
+[b]Procedural Audio[/b]
+Ball collision sounds synthesized in real time with AudioStreamGenerator
+Based on the CS 391 Procedural Audio Lab
+
+[b]3D Models & Textures[/b]
+Pool table, cue, chalk and ball assets — Asset Author Here
+
+[b]Engine[/b]
+Made with Godot Engine — godotengine.org
+
+[b]Special Thanks[/b]
+CS 391 instructors and classmates
+Everyone who play-tested
+
+
+
+Thanks for playing!
+[/center]"
+fit_content = true
+scroll_active = false
+
+[node name="Buttons" type="HBoxContainer" parent="Margin/Root" unique_id=689937269]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="BackButton" type="Button" parent="Margin/Root/Buttons" unique_id=1037693625]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 44)
+layout_mode = 2
+text = "Back to Table"
+
+[node name="MenuButton" type="Button" parent="Margin/Root/Buttons" unique_id=670739672]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 44)
+layout_mode = 2
+text = "Main Menu"
